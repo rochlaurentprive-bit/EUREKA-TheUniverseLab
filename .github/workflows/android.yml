@@ -1,0 +1,70 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Le dépôt utilise le format SHA-256, que actions/checkout ne sait pas récupérer
+      - name: Récupérer le code
+        run: |
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" src
+          shopt -s dotglob && mv src/* . && rmdir src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # Garde la même clé d'un build à l'autre pour que les mises à jour s'installent par-dessus
+      - name: Clé de signature persistante
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: eureka-debug-keystore-v1
+
+      - name: Signature (facultative)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compiler l'APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle :app:assembleRelease --no-daemon
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/EUREKA.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EUREKA-apk
+          path: out/EUREKA.apk
+
+      - name: Publier la version
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: EUREKA 1.0.${{ github.run_number }}
+          body: |
+            APK Android d'EUREKA – The Universe Lab : Labo Génome, simulateur 3D de mutations d'ADN.
+            Télécharge **EUREKA.apk** depuis ton téléphone pour l'installer.
+          files: out/EUREKA.apk
+          make_latest: true
