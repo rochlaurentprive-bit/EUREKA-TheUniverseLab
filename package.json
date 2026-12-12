@@ -1,0 +1,19 @@
+{
+  "name": "eureka-the-universe-lab",
+  "version": "0.19.0",
+  "private": true,
+  "description": "Eur\u00eaka \u2014 Le Labo de l'Univers : appli de sciences 3D (FR/EN)",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "three": "0.160.0",
+    "@capacitor-community/text-to-speech": "^4.1.0",
+    "@capacitor-community/speech-recognition": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
