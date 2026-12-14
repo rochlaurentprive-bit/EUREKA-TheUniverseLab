@@ -216,7 +216,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 #gdBub .r{display:flex;gap:8px;flex-wrap:wrap}#gdBub .r button{min-height:44px;padding:8px 14px;border-radius:12px;font-weight:800;font-size:14px;background:#e9ecff;color:#141a33}#gdBub .r button:first-child{background:#ffd23f}
 @keyframes sin{from{transform:translateY(14px);opacity:0}}.si>*{animation:sin .4s cubic-bezier(.2,.8,.2,1) both}.si>*:nth-child(2){animation-delay:.06s}.si>*:nth-child(3){animation-delay:.12s}.si>*:nth-child(n+4){animation-delay:.18s}.tog,.opt{transition:transform .12s,background .2s,box-shadow .2s}.tog:active,.opt:active{transform:scale(.95)}
 @keyframes pop{from{transform:scale(.6) translateY(20px);opacity:0}}
-@media (max-width:560px){#guide{flex-direction:column;align-items:flex-start}#guide.on #gdBtn{width:120px;height:156px}#gdBub{width:calc(100vw - 20px);order:-1;margin:0;border-radius:20px 20px 20px 4px}}
+@media (max-width:560px){#guide{flex-direction:column;align-items:flex-start}#guide.on #gdBtn{width:84px;height:109px}#gdBub{width:calc(100vw - 20px);order:-1;margin:0;border-radius:20px 20px 20px 4px;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain}}
 </style>
 <div id="guide"><button id="gdBtn" aria-label="Guide"><canvas id="gdc"></canvas></button><div id="gdBub" hidden><b id="gdName"></b><p id="gdH" hidden></p><p id="gdTxt"></p><div class="r"><button id="gdMore"></button><button id="gdBye"></button></div></div></div><div id="wipe"></div>
 
@@ -860,14 +860,14 @@ function buildProf(gen){
  add(new THREE.CircleGeometry(.05,24),new THREE.MeshBasicMaterial({color:0x19d3c5}),g,[.17,.18,.315]);
  P.legacyOutfit=g.children.slice();
  add(new THREE.CylinderGeometry(.08,.09,.1,16),skin,g,[0,.5,0]);
- const head=new THREE.Group();head.position.y=.86;g.add(head);P.head=head;
- add(sphG,skin,head,[0,0,0],[.34,.36,.33]);
- for(const s of[-1,1])add(sphG,skin,head,[s*.33,-.01,0],[.06,.08,.05]);
- add(sphG,skin,head,[0,-.03,.33],.045);
- for(const s of[-1,1])add(sphG,new THREE.MeshStandardMaterial({color:0xff8fa0,transparent:true,opacity:.45}),head,[s*.19,-.09,.26],[.06,.04,.03]);
- P.mouth=add(new THREE.TorusGeometry(.055,.014,8,20,Math.PI),PM(0x9b2b3a),head,[0,-.14,.3],1,[0,0,Math.PI]);
+ const head=new THREE.Group();head.position.y=.79;head.scale.set(.78,.92,.82);g.add(head);P.head=head;
+ add(sphG,skin,head,[0,0,0],[.32,.37,.31]);
+ for(const s of[-1,1])add(sphG,skin,head,[s*.31,-.015,0],[.045,.075,.045]);
+ add(sphG,skin,head,[0,-.035,.307],[.033,.052,.044]);
+ for(const s of[-1,1])add(sphG,new THREE.MeshStandardMaterial({color:0xff8fa0,transparent:true,opacity:.17}),head,[s*.19,-.09,.26],[.045,.025,.02]);
+ P.mouth=add(new THREE.TorusGeometry(.045,.009,8,20,Math.PI),PM(0x9b2b3a),head,[0,-.14,.3],1,[0,0,Math.PI]);
  P.eyes=[];P.pupils=[];P.glasses=[];
- for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.12,.04,.285);head.add(e);add(sphG,white,e,[0,0,0],[.075,.088,.05]);const pu=new THREE.Group();e.add(pu);add(sphG,ink,pu,[0,0,.035],[.045,.05,.03]);add(sphG,new THREE.MeshBasicMaterial({color:0xffffff}),pu,[.015,.02,.062],.012);P.eyes.push(e);P.pupils.push(pu);
+ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.12,.04,.285);head.add(e);add(sphG,white,e,[0,0,0],[.066,.045,.042]);const pu=new THREE.Group();e.add(pu);add(sphG,ink,pu,[0,0,.035],[.029,.035,.025]);add(sphG,new THREE.MeshBasicMaterial({color:0xffffff}),pu,[.009,.013,.055],.007);P.eyes.push(e);P.pupils.push(pu);
   P.glasses.push(add(new THREE.TorusGeometry(.1,.011,8,32),PM(0x23263a,{metalness:.6,roughness:.25}),head,[s*.12,.04,.33]));
   add(new THREE.BoxGeometry(.11,.02,.02),hairM,head,[s*.12,.17,.31],1,[0,0,s*-.15])}
  P.glasses.push(add(new THREE.CylinderGeometry(.008,.008,.05,6),PM(0x23263a),head,[0,.05,.34],1,[0,0,Math.PI/2]));
@@ -897,7 +897,7 @@ const outfitLoader=new GLTFLoader();
 function loadGuideOutfit(){const prof=PROF;if(!prof)return;const key=S.vg==='m'?(S.world==='kpop'?'felix':'max'):(S.world==='kpop'?'lina-kpop':'lina-enchanted');if(prof.outfitKey===key)return;prof.outfitKey=key;const ticket=prof.outfitTicket=(prof.outfitTicket||0)+1;
  const dispose=o=>{o.traverse(n=>{n.geometry?.dispose();if(n.material){for(const m of [].concat(n.material)){m.map?.dispose();m.dispose()}}});};
  if(prof.outfit){prof.g.remove(prof.outfit);dispose(prof.outfit);prof.outfit=null;}prof.P.legacyOutfit.forEach(o=>o.visible=true);
- outfitLoader.load('./themes/models/'+key+'.glb',asset=>{if(PROF!==prof||prof.outfitTicket!==ticket){dispose(asset.scene);return;}prof.outfit=asset.scene;prof.g.add(asset.scene);prof.P.legacyOutfit.forEach(o=>o.visible=false);},undefined,()=>{ /* original outfit remains visible */ });}
+ outfitLoader.load('./themes/models/'+key+'.glb',asset=>{if(PROF!==prof||prof.outfitTicket!==ticket){dispose(asset.scene);return;}prof.outfit=asset.scene;prof.g.add(asset.scene);prof.P.legacyOutfit.forEach(o=>o.visible=false);document.documentElement.dataset.guideModel='loaded:'+key;},undefined,()=>{document.documentElement.dataset.guideModel='fallback:'+key;console.warn('Guide outfit unavailable:',key);});}
 function styleProf(){if(!PROF)return;const k=S.world==='kpop',p=PROF.P,c=guidePalette(S.world,S.vg),felix=k&&S.vg==='m';p.coat.color.setHex(c.coat);p.hair.color.setHex(c.hair);p.dark.color.setHex(c.dark);p.leaf.visible=!k;p.gem.visible=k;p.glasses.forEach(o=>o.visible=!felix);if(p.felix){p.felix.group.visible=felix;p.felix.outfit.visible=felix;}loadGuideOutfit();}
 function setProf(){if(PROF){PROF.outfit?.traverse(o=>{if(o.material?.map)o.material.map.dispose()});GS.remove(PROF.g);const gs=new Set(),ms=new Set();PROF.g.traverse(o=>{if(o.geometry&&o.geometry!==sphG)gs.add(o.geometry);if(o.material)ms.add(o.material)});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose())}PROF=buildProf(S.vg==='m'?'m':'f');GS.add(PROF.g);styleProf()}
 const gName=()=>guideName(S.world,S.vg);
@@ -910,7 +910,7 @@ function guideUpdate(dt,t){
  const vis=$('onb').hidden&&$('nb').hidden&&$('md').hidden;if(vis!==GD.vis){GD.vis=vis;$('guide').style.display=vis?'':'none'}if(!vis||!PROF)return;
  GD.acc=(GD.acc||0)+dt;if(GD.acc<(GD.awake||GD.jump>0?.03:.07))return;dt=GD.acc;GD.acc=0;
  guideSize();const P=PROF.P,g=PROF.g,aw=GD.awake;
- const camT=aw?[0,0,5.4,0,0]:[0,.82,1.75,0,.82];GC.position.lerp(new V3(camT[0],camT[1],camT[2]),1-Math.exp(-dt*6));GC.lookAt(0,aw?-.02:.82,0);
+ const camT=aw?[0,0,4.9,0,0]:[0,.79,1.65,0,.79];GC.position.lerp(new V3(camT[0],camT[1],camT[2]),1-Math.exp(-dt*6));GC.lookAt(0,aw?-.02:.79,0);
  if(GD.jump>0){GD.jump=Math.max(0,GD.jump-dt*1.1);const u=1-GD.jump;g.position.y=Math.sin(Math.PI*u)*.35;g.rotation.y=u*Math.PI*2}
  else{g.position.y=Math.sin(t*2)*.035;g.rotation.y+=((aw?GD.px*.45:0)-g.rotation.y)*.08}
  GD.blT+=dt;if(GD.blT>GD.bl){GD.blT=0;GD.bl=2+Math.random()*3}const blink=GD.blT<.12;
