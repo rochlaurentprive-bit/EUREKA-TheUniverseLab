@@ -267,7 +267,7 @@ function whoosh(d){try{const A=actx(),t=A.currentTime,o=A.createOscillator(),g=A
 const hashK=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 let SPR={};fetch('voice/sprites.json').then(r=>r.ok?r.json():{}).then(j=>{SPR=j||{}}).catch(()=>{});const SPA={};let sprT=0;
 function sprAudio(n){if(!SPA[n]){const a=new Audio('voice/'+n+'.mp3');a.preload='auto';a.preservesPitch=true;SPA[n]=a}return SPA[n]}
-let curAudio=null;
+let curAudio=null;let nativeSpeech=false,nativeSpeechToken=0,nativeSpeechStart=0;
 function say(txt){
   if(!S.voice||!txt)return;hush();
   const L=S.lang==='en'?'en':'fr',k=hashK(L+'|'+txt);
@@ -281,7 +281,7 @@ function frBE(n){if(n<20)return FRU[n];if(n<100){const t=Math.floor(n/10),u=n%10
 const spokenFR=t=>t.replace(/(\d+),(\d+)/g,(m,a,b)=>a+' virgule '+b).replace(/(\d)[\s  ](\d{3})(?!\d)/g,'$1$2').replace(/\b\d+\b/g,m=>m.length>9?m:frBE(+m));
 function sayTTS(txt){if(S.lang!=='en')txt=spokenFR(txt);
   const CT=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;
-  if(CT){try{CT.stop().catch(()=>{});CT.speak({text:txt.replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]),lang:S.lang==='en'?'en-GB':'fr-FR',rate:(S.vr||.9),pitch:S.vg==='m'?.85:1.08,volume:1,category:'playback'}).catch(()=>{})}catch(e){}return}
+  if(CT){try{const token=++nativeSpeechToken;nativeSpeech=true;nativeSpeechStart=performance.now();CT.stop().catch(()=>{}).then(()=>{if(token!==nativeSpeechToken)return;return CT.speak({text:txt.replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]),lang:S.lang==='en'?'en-GB':'fr-FR',rate:(S.vr||.9),pitch:S.vg==='m'?.85:1.08,volume:1,category:'playback'});}).catch(()=>{}).finally(()=>{if(token===nativeSpeechToken)nativeSpeech=false;});}catch(e){nativeSpeech=false;}return}
   if(!('speechSynthesis' in window))return;
   try{const u=new SpeechSynthesisUtterance(txt.replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g,' '));
   const L=S.lang==='en'?'en':'fr';u.lang=L==='en'?'en-GB':'fr-FR';
@@ -290,7 +290,7 @@ function sayTTS(txt){if(S.lang!=='en')txt=spokenFR(txt);
   u.voice=vs.sort((a,b)=>pref(b)-pref(a))[0]||null;
   u.rate=(S.vr||.9)*(S.age==='k'?.95:1);speechSynthesis.speak(u)}catch(e){}
 }
-const hush=()=>{try{clearTimeout(sprT);clearTimeout(sayPT);curAudio&&curAudio.pause();curAudio=null;const CT=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;if(CT)CT.stop().catch(()=>{});else speechSynthesis.cancel()}catch(e){}};
+const hush=()=>{nativeSpeech=false;++nativeSpeechToken;try{clearTimeout(sprT);clearTimeout(sayPT);curAudio&&curAudio.pause();curAudio=null;const CT=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;if(CT)CT.stop().catch(()=>{});else speechSynthesis.cancel()}catch(e){}};
 if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 let toastT=0;function toast(m,bad){const t=$('toast');t.textContent=m;t.style.background=bad?'var(--bad)':'var(--ok)';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600)}
 
@@ -867,7 +867,7 @@ function buildProf(gen){
  add(sphG,skin,head,[0,-.035,.307],[.033,.052,.044]);
  for(const s of[-1,1])add(sphG,new THREE.MeshStandardMaterial({color:0xff8fa0,transparent:true,opacity:.17}),head,[s*.19,-.09,.26],[.045,.025,.02]);
  P.mouth=add(new THREE.TorusGeometry(.045,.009,8,20,Math.PI),PM(0x9b2b3a),head,[0,-.14,.3],1,[0,0,Math.PI]);
- P.eyes=[];P.pupils=[];P.glasses=[];
+ P.openMouth=add(sphG,PM(0x421b29),head,[0,-.139,.295],[.039,.014,.013]);P.openMouth.visible=false;P.teeth=add(sphG,white,head,[0,-.134,.306],[.029,.005,.006]);P.teeth.visible=false;P.eyes=[];P.pupils=[];P.glasses=[];
  for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.12,.04,.285);head.add(e);add(sphG,white,e,[0,0,0],[.066,.045,.042]);const pu=new THREE.Group();e.add(pu);add(sphG,ink,pu,[0,0,.035],[.029,.035,.025]);add(sphG,new THREE.MeshBasicMaterial({color:0xffffff}),pu,[.009,.013,.055],.007);P.eyes.push(e);P.pupils.push(pu);
   P.glasses.push(add(new THREE.TorusGeometry(.1,.011,8,32),PM(0x23263a,{metalness:.6,roughness:.25}),head,[s*.12,.04,.33]));
   add(sphG,hairM,head,[s*.12,.135,.29],[.062,.009,.012],[0,0,s*-.12]);add(sphG,ink,e,[0,.029,.035],[.063,.008,.014])}
@@ -902,11 +902,11 @@ function loadGuideOutfit(){const prof=PROF;if(!prof)return;const key=S.vg==='m'?
 function styleProf(){if(!PROF)return;const k=S.world==='kpop',p=PROF.P,c=guidePalette(S.world,S.vg),felix=k&&S.vg==='m';p.coat.color.setHex(c.coat);p.hair.color.setHex(c.hair);p.dark.color.setHex(c.dark);p.leaf.visible=!k;p.gem.visible=k;p.glasses.forEach(o=>o.visible=!felix);if(p.felix){p.felix.group.visible=felix;p.felix.outfit.visible=felix;}loadGuideOutfit();}
 function setProf(){if(PROF){PROF.outfit?.traverse(o=>{if(o.material?.map)o.material.map.dispose()});GS.remove(PROF.g);const gs=new Set(),ms=new Set();PROF.g.traverse(o=>{if(o.geometry&&o.geometry!==sphG)gs.add(o.geometry);if(o.material)ms.add(o.material)});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose())}PROF=buildProf(S.vg==='m'?'m':'f');GS.add(PROF.g);styleProf()}
 const gName=()=>guideName(S.world,S.vg);
-function guideSize(){const awake=GD.awake;const w=awake?170:76,h=awake?220:76;const k=w+'x'+h;if(GD.sz===k)return;GD.sz=k;GR.setSize(w,h,false);GC.aspect=w/h;GC.updateProjectionMatrix()}
+function guideSize(){const awake=GD.awake;const w=awake?(innerWidth<=560?84:170):76,h=awake?(innerWidth<=560?109:220):76;const k=w+'x'+h;if(GD.sz===k)return;GD.sz=k;GR.setSize(w,h,false);GC.aspect=w/h;GC.updateProjectionMatrix()}
 function guideSleep(){GD.awake=false;hush();$('guide').classList.remove('on');$('gdBub').hidden=true;guideSize()}
 $('gdBye').onclick=()=>{tick();guideSleep()};
 addEventListener('pointermove',e=>{GD.px=e.clientX/innerWidth*2-1;GD.py=e.clientY/innerHeight*2-1},{passive:true});
-const isTalking=()=>{try{return(curAudio&&!curAudio.paused&&!curAudio.ended)||speechSynthesis.speaking}catch(e){return false}};
+const isTalking=()=>nativeSpeech||!!(curAudio&&!curAudio.paused&&!curAudio.ended)||!!globalThis.speechSynthesis?.speaking;
 function guideUpdate(dt,t){
  const vis=$('onb').hidden&&$('nb').hidden&&$('md').hidden;if(vis!==GD.vis){GD.vis=vis;$('guide').style.display=vis?'':'none'}if(!vis||!PROF)return;
  GD.acc=(GD.acc||0)+dt;if(GD.acc<(GD.awake||GD.jump>0?.03:.07))return;dt=GD.acc;GD.acc=0;
@@ -918,7 +918,7 @@ function guideUpdate(dt,t){
  const eyeY=!aw?.1:(blink?.1:1);P.eyes.forEach(e=>e.scale.y+=(eyeY-e.scale.y)*.4);
  P.pupils.forEach(p=>{p.position.x=GD.px*.012;p.position.y=-GD.py*.012});
  P.head.rotation.z+=((aw?Math.sin(t*1.3)*.05:.28)-P.head.rotation.z)*.08;P.head.rotation.x+=((aw?GD.py*.12:.22)-P.head.rotation.x)*.08;
- P.mouth.scale.y=aw&&isTalking()?.5+Math.abs(Math.sin(t*16))*1.3:(aw?1:.4);P.mouth.scale.x=aw?1:.6;
+ const talking=aw&&isTalking();const phase=curAudio&&!curAudio.paused?curAudio.currentTime:(nativeSpeech?(performance.now()-nativeSpeechStart)/1000:t);const aperture=talking?Math.max(.08,Math.abs(Math.sin(phase*15.3))*.65+Math.sin(phase*27.1)*.18):0;P.openMouth.visible=talking;P.teeth.visible=talking&&aperture>.25;P.mouth.visible=!talking;P.openMouth.scale.y+=(.005+aperture*.032-P.openMouth.scale.y)*.45;P.openMouth.scale.x+=(.028+aperture*.015-P.openMouth.scale.x)*.45;P.mouth.scale.y=aw?1:.4;P.mouth.scale.x=aw?1:.6;
  if(GD.wave>0){GD.wave-=dt;P.armR.rotation.z=-2.5+Math.sin(t*12)*.35}else P.armR.rotation.z+=((aw?.22+Math.sin(t*1.5)*.05:.12)-P.armR.rotation.z)*.1;
  P.armL.rotation.z+=((aw?-.55:-.25)-P.armL.rotation.z)*.1;P.armL.rotation.x+=((aw?-.32:0)-P.armL.rotation.x)*.1;P.elbowL.rotation.x+=((aw?-.48:-.12)-P.elbowL.rotation.x)*.12;P.elbowR.rotation.x+=((GD.wave>0?-.75:aw&&isTalking()?-.28-Math.sin(t*2.4)*.12:-.12)-P.elbowR.rotation.x)*.12;
  if(aw&&isTalking()&&GD.wave<=0&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){P.armR.rotation.z+=Math.sin(t*3)*.035;P.head.rotation.x+=Math.sin(t*2)*.008;}
