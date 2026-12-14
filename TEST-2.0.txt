@@ -1,0 +1,11 @@
+
+> eureka-the-universe-lab@2.0.0 test
+> node scripts/check.mjs && node scripts/test-planets.mjs && node scripts/test-characters.mjs && node scripts/test-lab-scenes.mjs && node scripts/test-premium.mjs && node scripts/test-release.mjs && node scripts/test-ultimate.mjs
+
+Static checks passed (not a browser or Android test).
+18 procedural scenes constructed and animated using test doubles (not WebGL).
+Guide names and palettes passed.
+18 peripheral laboratory scenes constructed and animated using test doubles (not WebGL).
+Premium tests passed
+Mission identity and trophy rules passed; no WebGL or Android execution.
+Ultimate texture creation and shared-resource disposal passed (test doubles).

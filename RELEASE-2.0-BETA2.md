@@ -1,0 +1,2 @@
+# 2.0.0-beta.2 — Character Edition
+Four original textured GLB outfits (Felix, Max, Lina in both worlds). Local GLTFLoader, asynchronous stale-load protection and procedural fallback. Existing head, arms, facial animations and scientific content remain unchanged. These are stylised generated outfit meshes, not full professional rigged characters. No real WebGL or Android validation performed. Run npm ci, npm test and npm run prepare-web, then use the existing Android workflow. Generator requires Python, trimesh, numpy and Pillow only if regenerating assets.

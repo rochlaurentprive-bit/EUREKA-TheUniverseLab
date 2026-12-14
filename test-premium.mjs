@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';
+import {passportStats,worldArt,dancePose} from '../www/themes/premium.mjs';
+const themes=[{id:'chem',m:['a','b',['future']]},{id:'math',m:['c']}],missions={a:{ages:'ktl'},b:{ages:'tl'},c:{ages:'ktl'}};const done=Object.freeze({a:3,b:2,c:1});
+assert.deepEqual(passportStats(themes,missions,done,'k'),{planets:[{id:'chem',total:1,completed:1,mastered:1,stars:3},{id:'math',total:1,completed:1,mastered:0,stars:1}],total:2,completed:2,stars:4});assert.equal(passportStats(themes,missions,{},'t').completed,0);assert.equal(passportStats(themes,missions,done,'t').stars,6);assert.notEqual(worldArt('ghibli'),worldArt('kpop'));for(let i=0;i<=24;i++)assert(Object.values(dancePose(i/10)).every(Number.isFinite));assert.equal(dancePose(0).lift,0);console.log('Premium tests passed');
