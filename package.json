@@ -1,9 +1,10 @@
 {
   "name": "eureka-the-universe-lab",
-  "version": "0.21.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Eur\u00eaka \u2014 Le Labo de l'Univers : appli de sciences 3D (FR/EN)",
   "scripts": {
+    "test": "node scripts/check.mjs && node scripts/test-planets.mjs && node scripts/test-characters.mjs && node scripts/test-lab-scenes.mjs && node scripts/test-premium.mjs && node scripts/test-release.mjs && node scripts/test-ultimate.mjs",
     "prepare-web": "node scripts/prepare-web.mjs"
   },
   "dependencies": {

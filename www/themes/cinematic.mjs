@@ -1,0 +1,9 @@
+// Presentation only. No mission state or scoring is changed.
+export function createCinema({root=document.documentElement,overlay=document.getElementById('wipe'),reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
+ let timer;
+ function transition(){if(reduced())return;overlay.classList.remove('go');void overlay.offsetWidth;overlay.classList.add('go');clearTimeout(timer);timer=setTimeout(()=>overlay.classList.remove('go'),800);}
+ function reward(panel,stars,eco=false){const result=panel.querySelector('.res');if(!result)return;const trophy=document.createElement('div');trophy.className='cin-trophy';trophy.setAttribute('aria-hidden','true');trophy.textContent=stars===3?'✦':stars?'★':'◇';result.prepend(trophy);if(eco||reduced()||!stars)return;const layer=document.createElement('div');layer.className='cin-particles';layer.setAttribute('aria-hidden','true');for(let i=0;i<24;i++){const p=document.createElement('i');const a=i*2.39996;p.style.setProperty('--x',`${Math.cos(a)*(65+i%5*18)}px`);p.style.setProperty('--y',`${Math.sin(a)*(65+i%5*18)}px`);p.style.setProperty('--d',`${i%6*45}ms`);layer.append(p)}trophy.append(layer);setTimeout(()=>layer.remove(),1500);}
+ return {transition,reward};
+}
+// Local, original synthesized tracks. No network, autoplay or microphone access.
+export function createMusic(){let audio=null;let key=null;let generation=0;let wanted=false;return {sync(world,enabled){wanted=enabled;if(!enabled){generation++;audio?.pause();return;}if(!audio||key!==world){audio?.pause();key=world;audio=new Audio(`./themes/music/${world==='kpop'?'kpop':'ghibli'}.mp3`);audio.loop=true;audio.volume=.16;}if(!audio.paused)return;const a=audio,g=++generation;a.play().then(()=>{if(!wanted||a!==audio)a.pause()}).catch(()=>{});},stop(){wanted=false;generation++;audio?.pause();}};}
