@@ -34,6 +34,19 @@ export function createWorlds(THREE,G,LAB){
    const ring=mesh(stage,new THREE.TorusGeometry(.48,.025,6,24),trim,x,2.15,z);ring.rotation.x=Math.PI/2;
   }
  }
+ if(key==='ghibli'){
+ const forest=group(labLayer);forest.userData.lab=true;forest.userData.fixed=true;
+ const bark=new THREE.MeshStandardMaterial({color:0x624b38,roughness:1}),leaf=new THREE.MeshStandardMaterial({color:0x638d52,roughness:.95}),leaf2=new THREE.MeshStandardMaterial({color:0x9db66b,roughness:1});
+ const trunkGeo=new THREE.CylinderGeometry(.13,.25,3.2,9),crownGeo=new THREE.IcosahedronGeometry(1,2),rockGeo=new THREE.DodecahedronGeometry(1,0),rockMat=new THREE.MeshStandardMaterial({color:0x657b70,roughness:1});
+ const crowns=[];
+ for(let i=0;i<18;i++){const a=i*2.399963,r=10.4+(i%3)*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r,h=1+(i%5)*.12;const trunk=mesh(forest,trunkGeo,bark,x,-.1,z);trunk.scale.y=h;
+ const crown=new THREE.Group();crown.position.set(x,1.35*h,z);forest.add(crown);crowns.push(crown);
+ for(let j=0;j<4;j++){const b=j*2.39996;const o=mesh(crown,crownGeo,j%2?leaf:leaf2,Math.cos(b)*.55,j*.34,Math.sin(b)*.55);o.scale.set(.9,1.1,.9);}
+ const rock=mesh(forest,rockGeo,rockMat,x*.88,-1.45,z*.88);rock.scale.set(.55,.28,.4);rock.rotation.y=a;
+ }
+ const n=96,arr=new Float32Array(n*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const motes=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffe6a0,size:.075,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));motes.frustumCulled=false;forest.add(motes);
+ const move=t=>{for(let i=0;i<n;i++){const a=i*2.39996+t*.045,r=7.8+(i%13)*.38;arr.set([Math.cos(a)*r,-.8+(i%17)*.23+.25*Math.sin(t*.8+i),Math.sin(a)*r],i*3);}geo.attributes.position.needsUpdate=true;crowns.forEach((c,i)=>{c.rotation.z=.035*Math.sin(t*.8+i);c.rotation.x=.025*Math.cos(t*.6+i);});};move(0);forest.userData.motion={update(dt,t){move(t);}};
+ }
  const ambient=group(G.scene);const n=key==='ghibli'?360:480;const positions=new Float32Array(n*3);for(let i=0;i<n;i++){const a=i*2.39996,r=5+(i%97)*.48;positions.set([Math.cos(a)*r,Math.sin(i*1.73)*12,Math.sin(a)*r],i*3)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));ambient.add(new THREE.Points(geo,new THREE.PointsMaterial({color:w.dust,size:key==='ghibli'?.09:.055,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending})));ambient.userData.spin=true;refreshExhibit();
  }
  return {apply,setLab(id,color,allowed,mission=null){discipline=id;missionId=mission;accent=color;allowExhibits=allowed;refreshExhibit();},update(dt,mode,eco=false){if(!eco&&!reduced)time+=dt;for(const {group} of layers){const lab=!!group.userData.lab;group.visible=!eco;if(!eco&&!reduced&&((mode==='lab')===lab)){if(!group.userData.fixed)group.rotation.y+=dt*(lab?.018:group.userData.spin?.025:.12);group.userData.motion?.update(dt,time);}}},get active(){return active;}};
